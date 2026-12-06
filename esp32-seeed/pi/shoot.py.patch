@@ -1,0 +1,75 @@
+diff --git a/frame/shoot.py b/frame/shoot.py
+index cac5b8e..5800283 100644
+--- a/frame/shoot.py
++++ b/frame/shoot.py
+@@ -204,14 +204,17 @@ def _composition_images(layout, responses, dsf):
+     return images
+ 
+ 
+-def _frame_css(headline_px, eyebrow_px, lowercase, pad_top, pad_side, pad_bottom, collage_vh):
++def _frame_css(headline_px, eyebrow_px, lowercase, pad_top, pad_side, pad_bottom, collage_vh,
++               head_gap_scale=1.0):
++    hb = round(14 * head_gap_scale)   # header bottom pad (upstream 14px)
++    vb = round(6 * head_gap_scale)    # collage view top pad (upstream 6px)
+     css = (
+         f".stage {{ padding: {pad_top}px {pad_side}px {pad_bottom}px !important;"
+         f" box-sizing: border-box !important; justify-content: center !important; }}"
+         f".views {{ flex: 0 0 auto !important; height: {collage_vh}vh !important; }}"
+-        f".view#v0 {{ height: 100% !important; flex: 1 1 100% !important; padding: 6px 0 !important; }}"
++        f".view#v0 {{ height: 100% !important; flex: 1 1 100% !important; padding: {vb}px 0 !important; }}"
+         f".gcollage {{ max-width: none !important; }}"
+-        f".static-head {{ padding: 0 8px 14px !important; }}"
++        f".static-head {{ padding: 0 8px {hb}px !important; }}"
+         f".static-head .pre {{ font-size: {eyebrow_px}px !important; }}"
+         f".static-head h1 {{ font-size: {headline_px}px !important; }}"
+         ".gtile-label text { fill: #000 !important; filter: none !important;"
+@@ -388,7 +391,7 @@ def _make_bundle_assets_handler(provider, errors=None):
+     return handler
+ 
+ 
+-def _make_js_handler(xbias, ybias, count_exp, pad, label_min_px, auth, misses):
++def _make_js_handler(xbias, ybias, count_exp, pad, label_min_px, label_near, label_max_px, bird_scale, label_bow, auth, misses):
+     """Rewrite the collage tunables inside the page's apt.js at capture time."""
+     def handler(route):
+         try:
+@@ -398,7 +401,12 @@ def _make_js_handler(xbias, ybias, count_exp, pad, label_min_px, auth, misses):
+                               (r"var yBias = narrow \? 1\.7 : 1;", f"var yBias = {ybias};"),
+                               (r"countExp:\s*[\d.]+,", f"countExp: {count_exp},"),
+                               (r"var pad = narrow \? Math\.max\(1, COLLAGE_PAD - 1\) : COLLAGE_PAD;", f"var pad = {pad};"),
+-                              (r"var LABEL_MIN_PX = \d+;", f"var LABEL_MIN_PX = {int(label_min_px)};")):
++                              (r"var LABEL_MIN_PX = \d+;", f"var LABEL_MIN_PX = {int(label_min_px)};"),
++                              (r"var LABEL_NEAR = \d+;", f"var LABEL_NEAR = {int(label_near)};"),
++                              (r"var LABEL_MAX_PX = \d+;", f"var LABEL_MAX_PX = {int(label_max_px)};"),
++                              (r"var budget = vpArea \* T\.packingBudgetFrac;",
++                               f"var budget = vpArea * T.packingBudgetFrac * {bird_scale * bird_scale:.4f};"),
++                              (r"var LABEL_BOW = [\d.]+;", f"var LABEL_BOW = {label_bow};")):
+                 js, n = re.subn(pat, repl, js)
+                 if not n:
+                     misses.append(pat)
+@@ -412,7 +420,7 @@ def _make_js_handler(xbias, ybias, count_exp, pad, label_min_px, auth, misses):
+ def shoot(url, out, *, title=None, subtitle=None, vw=600, vh=800, dsf=2,
+           headline_px=42, eyebrow_px=18, lowercase=False,
+           mat=0.04, collage_vh=52, cluster_xbias=1.0, cluster_ybias=1.2,
+-          count_exp=0.4, cluster_pad=1, label_min_px=11, small_floor=0.04, window_hours=None,
++          count_exp=0.4, cluster_pad=1, label_min_px=11, label_near=2, label_max_px=21, bird_scale=1.0, label_bow=0.06, head_gap_scale=1.0, small_floor=0.04, window_hours=None,
+           timeout_ms=45000, user=None, password=None, species=None, cutout_base=None,
+           cutout_local=None, cutout_resolver=None, dims_path=None, masks_path=None,
+           bundle_assets=None, empty_text="listening for birds…", bird_names=False, capture=None):
+@@ -448,7 +456,7 @@ def shoot(url, out, *, title=None, subtitle=None, vw=600, vh=800, dsf=2,
+                 page.route("**/birdnet-api.php**", _make_api_handler(small_floor, window_hours, auth, species, observed))
+                 page.route("**/apt.js*", _make_js_handler(
+                     cluster_xbias, cluster_ybias, count_exp, cluster_pad,
+-                    label_min_px, auth, misses))
++                    label_min_px, label_near, label_max_px, bird_scale, label_bow, auth, misses))
+                 if bird_names:
+                     hand_font = os.path.realpath(os.path.join(
+                         os.path.dirname(__file__), "..", "avian", "frontend", "fonts", "Caveat.ttf"))
+@@ -481,7 +489,7 @@ def shoot(url, out, *, title=None, subtitle=None, vw=600, vh=800, dsf=2,
+                         _make_bundle_assets_handler(bundle_assets, bundle_errors),
+                     )
+ 
+-                css = HIDE_CSS + _frame_css(headline_px, eyebrow_px, lowercase, pad_top, pad_side, pad_bottom, collage_vh)
++                css = HIDE_CSS + _frame_css(headline_px, eyebrow_px, lowercase, pad_top, pad_side, pad_bottom, collage_vh, head_gap_scale)
+                 page.add_init_script(
+                     "window.__avianFrameCapture=true;"
+                     "document.addEventListener('DOMContentLoaded',function(){"

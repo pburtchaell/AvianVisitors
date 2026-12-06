@@ -1,0 +1,85 @@
+# BirdNET e-ink frame - Phase 1 test firmware (EE02, no WiFi)
+# Board: Seeed XIAO ePaper Display Board EE02, 13.3in Spectra 6, 1200x1600, T133A01
+# Panel pins come from the EE02 board package (NOT the reTerminal E1004 preset:
+# E1004 uses CS 10/2, DC 11, BUSY 13; EE02 uses CS 44/41, BUSY 4, power 43).
+# Display component: philippwaller/esphome-epaper-spectra6-133 v0.5.0,
+# tested on real EE02 hardware. Fetched from the released git tag below,
+# so this file works standalone from a plain clone.
+# No wifi / api / ota in this test build: it draws once on boot and stops.
+# Full refresh takes ~20-30s. Verify visually: 6 colour bars, circles,
+# and "BIRDNET TEST" text. Flashing this overwrites the stock SenseCraft HMI.
+
+substitutions:
+  device_name: birdnet-frame-test
+  friendly_name: BirdNET Frame Test
+
+packages:
+  board:
+    url: https://github.com/philippwaller/esphome-epaper-spectra6-133
+    ref: v0.5.0
+    file: packages/boards/seeed_studio/xiao_ee02.yaml
+
+esphome:
+  name: ${device_name}
+  friendly_name: ${friendly_name}
+  platformio_options:
+    board_build.psram: enabled
+  on_boot:
+    priority: -100
+    then:
+      - component.update: epd
+
+# DEBUG logging for the Phase 1 test only, so the refresh trace is visible.
+# Drop back to INFO (the board package default) for the production build.
+logger:
+  level: DEBUG
+  logs:
+    epaper_spectra6_133: DEBUG
+
+external_components:
+  - source:
+      type: git
+      url: https://github.com/philippwaller/esphome-epaper-spectra6-133
+      ref: v0.5.0
+
+font:
+  - file: gfonts://Roboto@700
+    id: font_big
+    size: 96
+  - file: gfonts://Roboto
+    id: font_small
+    size: 32
+
+display:
+  - platform: epaper_spectra6_133
+    id: epd
+    update_interval: never
+    cs0_pin: ${epd_cs0_pin}
+    cs1_pin: ${epd_cs1_pin}
+    clk_pin: ${epd_clk_pin}
+    data0_pin: ${epd_data0_pin}
+    data1_pin: ${epd_data1_pin}
+    busy_pin: ${epd_busy_pin}
+    reset_pin: ${epd_reset_pin}
+    power_pin: ${epd_power_pin}
+    lambda: |-
+      // Six Spectra-6 colour bars across the top
+      it.filled_rectangle(0, 0, 200, 160, Color(0, 0, 0));
+      it.filled_rectangle(200, 0, 200, 160, Color(255, 255, 255));
+      it.filled_rectangle(400, 0, 200, 160, Color(255, 255, 0));
+      it.filled_rectangle(600, 0, 200, 160, Color(255, 0, 0));
+      it.filled_rectangle(800, 0, 200, 160, Color(0, 0, 255));
+      it.filled_rectangle(1000, 0, 200, 160, Color(0, 255, 0));
+      // Title
+      it.print(600, 320, id(font_big), Color(0, 0, 0), TextAlign::CENTER, "BIRDNET");
+      it.print(600, 450, id(font_big), Color(255, 0, 0), TextAlign::CENTER, "TEST");
+      it.print(600, 560, id(font_small), Color(0, 0, 0), TextAlign::CENTER, "1200 x 1600  Spectra 6  EE02");
+      // Six coloured circles
+      it.filled_circle(200, 800, 80, Color(0, 0, 0));
+      it.filled_circle(400, 800, 80, Color(255, 255, 0));
+      it.filled_circle(600, 800, 80, Color(255, 0, 0));
+      it.filled_circle(800, 800, 80, Color(0, 0, 255));
+      it.filled_circle(1000, 800, 80, Color(0, 255, 0));
+      it.filled_circle(600, 1050, 80, Color(255, 255, 255));
+      it.rectangle(20, 20, 1160, 1560, Color(0, 0, 0));
+      it.print(600, 1300, id(font_small), Color(0, 0, 0), TextAlign::CENTER, "If you can read this, the panel works");

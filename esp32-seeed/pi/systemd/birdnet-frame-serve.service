@@ -1,0 +1,15 @@
+[Unit]
+Description=BirdNET frame image server (port 8000)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=muse
+WorkingDirectory=/home/muse/birdnet-frame
+ExecStart=/home/muse/birdnet-frame/.venv/bin/python -m http.server 8000 --bind 0.0.0.0 --directory /home/muse/birdnet-frame
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

@@ -8,6 +8,33 @@ See it running at [bird.onethreenine.net](https://bird.onethreenine.net).
 
 ---
 
+## ESP32 version in this fork
+
+This is a fork of Teddy Warner's Avian Visitors project. Upstream is [Twarner491/AvianVisitors](https://github.com/Twarner491/AvianVisitors). All credit for the collage, the illustrations and the BirdNET-Pi overlay goes to Teddy and the upstream contributors, and to the BirdNET-Pi project it builds on. Thanks!
+
+This fork adds two things: an ESP32 build that shows the collage on a small board instead of a Pi-driven frame, and eight bird illustrations the upstream set does not have. Nothing upstream changes. All upstream files are untouched except this README.
+
+### How it works
+
+The work is split in two. A Raspberry Pi renders the collage. The ESP32 board only fetches it and paints it.
+
+- The Pi runs BirdNET-Go and renders the collage with the Avian Visitors engine itself, once every 15 minutes, then serves one PNG over the local network.
+- The ESP32 board, a Seeed XIAO ePaper Display Board EE02 driving a 13.3in Spectra 6 panel, wakes once a day at 05:00, downloads the PNG, paints the panel and deep sleeps.
+- The Pi does the heavy work because the render needs headless Chromium and around 365 MB RAM. The board has 8 MB PSRAM and no room for that. The split keeps the frame cheap and low power while the render stays full quality.
+
+Everything for the ESP32 build lives in `esp32-seeed/`: ESPHome firmware for the board, the Pi render script and systemd units, cutout tools, docs and the eight new bird illustrations. See `esp32-seeed/README.md` for setup.
+
+### Adding a new bird illustration
+
+1. Generate the bird in kacho-e style, one perched and one in flight, on a plain background.
+2. Cut it out to a transparent PNG with the tools in `esp32-seeed/tools/`.
+3. Copy the cutouts into the illustrations folder and run the engine's own `build_masks.py --add`. It adds the species to the dims and masks tables the renderer packs from.
+4. Copy the updated tables to the Pi. The next render picks the new bird up.
+
+Run the heavy steps on a beefier machine, a Mac mini or a Pi 4B, not a Pi 3A+. The cutout model and the Chromium render both want RAM the small boards do not have.
+
+---
+
 ## BOM
 
 | Qty | Description | Price | Link | Notes |

@@ -1,0 +1,16 @@
+[Unit]
+Description=Render BirdNET collage (last 24h, conf >= 0.80)
+After=network-online.target birdnet-go.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=muse
+WorkingDirectory=/home/muse/birdnet-frame
+Nice=10
+ExecStart=/home/muse/birdnet-frame/.venv/bin/python render_today.py
+StandardOutput=append:/home/muse/birdnet-frame/render.log
+StandardError=append:/home/muse/birdnet-frame/render.log
+
+[Install]
+WantedBy=multi-user.target

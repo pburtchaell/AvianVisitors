@@ -1,0 +1,10 @@
+[Unit]
+Description=Re-render BirdNET collage every 15 minutes
+
+[Timer]
+OnCalendar=*:0/15
+Persistent=true
+Unit=birdnet-frame-render.service
+
+[Install]
+WantedBy=timers.target
