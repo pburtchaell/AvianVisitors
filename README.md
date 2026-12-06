@@ -1,14 +1,6 @@
 # AvianVisitors
 
-*A live bird collage from your window.*
-
-See it running at [bird.onethreenine.net](https://bird.onethreenine.net).
-
-<img alt="avianvisitors collage" src="docs/thumb.png" />
-
----
-
-## ESP32 version in this fork
+## ESP32 version
 
 This is a fork of Teddy Warner's Avian Visitors project. Upstream is [Twarner491/AvianVisitors](https://github.com/Twarner491/AvianVisitors). All credit for the collage, the illustrations and the BirdNET-Pi overlay goes to Teddy and the upstream contributors, and to the BirdNET-Pi project it builds on. Thanks!
 
