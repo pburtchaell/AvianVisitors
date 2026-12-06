@@ -14,14 +14,14 @@ The work is split in two. A Raspberry Pi renders the collage. The ESP32 board on
 - The ESP32 board, a Seeed XIAO ePaper Display Board EE02 driving a 13.3in Spectra 6 panel, wakes once a day at 05:00, downloads the PNG, paints the panel and deep sleeps.
 - The Pi does the heavy work because the render needs headless Chromium and around 365 MB RAM. The board has 8 MB PSRAM and no room for that. The split keeps the frame cheap and low power while the render stays full quality.
 
-Everything for the ESP32 build lives in `esp32-seeed/`: ESPHome firmware for the board, the Pi render script and systemd units, cutout tools, docs and the eight new bird illustrations. See `esp32-seeed/README.md` for setup.
+Everything for the ESP32 build lives in `esp32-seeed/`: ESPHome firmware for the board, the Pi render script and systemd units, cutout tools and docs. The eight new bird illustrations live with the other illustrations in `avian/assets/illustrations/`, as the Colorado Front Range bundle, `colorado-front-range-woodblock`, see `avian/bundles/colorado-front-range-woodblock/`. To deploy the build, point an agent at `AGENTS.md` at the repo root, then `esp32-seeed/DEPLOY.md`.
 
 ### Adding a new bird illustration
 
 1. Generate the bird in kacho-e style, one perched and one in flight, on a plain background.
 2. Cut it out to a transparent PNG with the tools in `esp32-seeed/tools/`.
-3. Copy the cutouts into the illustrations folder and run the engine's own `build_masks.py --add`. It adds the species to the dims and masks tables the renderer packs from.
-4. Copy the updated tables to the Pi. The next render picks the new bird up.
+3. Put the cutouts in `avian/assets/illustrations/`, named `<scientific>.png` (perched) and `<scientific>-2.png` (flight), and run the engine's own `build_masks.py --add <slugs>`. It adds the species to the dims and masks tables the renderer packs from.
+4. Copy the illustrations and the updated tables to the Pi. The next render picks the new bird up.
 
 Run the heavy steps on a beefier machine, a Mac mini or a Pi 4B, not a Pi 3A+. The cutout model and the Chromium render both want RAM the small boards do not have.
 

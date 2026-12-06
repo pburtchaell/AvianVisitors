@@ -2,6 +2,8 @@
 
 An ESP32 version of Avian Visitors. A Raspberry Pi renders the collage. A Seeed 13.3in e-ink panel shows it. The board fetches one PNG over WiFi once a day and sleeps the rest of the time.
 
+To deploy this build, follow `DEPLOY.md` in this folder. For an agent, start at `AGENTS.md` at the repo root.
+
 ## Architecture
 
 - BirdNET-Go on a Raspberry Pi records detections.
@@ -29,23 +31,25 @@ The board and the Pi must reach each other on your LAN. The Pi serves port 8000,
 
 ## Adding a new bird illustration
 
-1. Generate the bird in kacho-e style, one perched and one in flight, on a plain background. See `images/generated/` for the eight species added here.
-2. Cut out the bird to a transparent PNG. `tools/cutout-one.py` does one image, `tools/cutout-model.py` does a batch. Clean edges with `tools/sanitize-cutout.py`.
-3. Copy the cutouts into the illustrations folder and run the engine's own `build_masks.py --add`. It adds the species to the dims and masks tables the renderer packs from.
-4. Copy the updated tables to the Pi. The next timer render picks the new bird up.
-5. Run the heavy steps on a beefier machine, a Mac mini or a Pi 4B, not a Pi 3A+. The cutout model and the Chromium render both want RAM the small boards do not have.
+1. Generate the bird in kacho-e style, one perched and one in flight, on a plain background.
+2. Cut it out to a transparent PNG. `tools/cutout-one.py` does one image, `tools/cutout-model.py` does a batch. Clean edges with `tools/sanitize-cutout.py`.
+3. Put the cutouts in `avian/assets/illustrations/`, named `<scientific>.png` (perched) and `<scientific>-2.png` (flight). Media lives with the other illustrations, never in `esp32-seeed/`.
+4. Run the engine's own `build_masks.py --add <slugs>`. It adds the species to the dims and masks tables in `avian/frontend/` the renderer packs from. Bump `TABLE_VERSION` in `avian/frontend/apt.js` when the tables change.
+5. Copy the illustrations and the updated tables to the Pi. The next timer render picks the new bird up.
+6. Run the heavy steps on a beefier machine, a Mac mini or a Pi 4B, not a Pi 3A+. The cutout model and the Chromium render both want RAM the small boards do not have.
 
 ## New birds in this fork
 
-Eight species not in the upstream 333, generated in kacho-e style with perched and flight poses each: Black-billed Magpie, Tundra Swan, Cassin's Finch, Snow Goose, Northern Shrike, Mississippi Kite, Pinyon Jay, Cackling Goose. Originals in `images/generated/`, transparent cutouts in `images/cutouts/`.
+Eight species not in the upstream 333, generated in kacho-e style with perched and flight poses each: Black-billed Magpie, Tundra Swan, Cassin's Finch, Snow Goose, Northern Shrike, Mississippi Kite, Pinyon Jay, Cackling Goose. They are the Colorado Front Range bundle, `colorado-front-range-woodblock`, see `avian/bundles/colorado-front-range-woodblock/`. The illustrations live in `avian/assets/illustrations/`. To move them there from the legacy `images/` folder in this directory, run `tools/move-front-range-birds.py` from the repo root, then commit the move.
 
 ## Files
 
+- `DEPLOY.md` - deploy guide for the Pi and the ESP32, in order
 - `firmware/` - ESPHome YAMLs for the EE02 board, test and production. No binaries: ESPHome bakes your WiFi password and keys into the compiled binary, so build it yourself.
 - `pi/` - render script, config, shoot.py patch, systemd units, test render scripts
-- `tools/` - cutout scripts
+- `tools/` - cutout scripts, plus `move-front-range-birds.py` to move the new birds to `avian/assets/illustrations/`
 - `docs/` - gap analysis, phase 2 render write-up, species list, ESPHome logs
-- `images/` - new bird illustrations and cutouts
+- `images/` - legacy location for the eight new bird illustrations, to be removed once `move-front-range-birds.py` has run
 - `frame-today.png` - example render from the live frame
 
 ## Status
