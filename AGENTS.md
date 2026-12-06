@@ -6,7 +6,7 @@ Agent entry point for this fork of Avian Visitors. Read this file first, then th
 
 A fork of Teddy Warner's Avian Visitors project. Upstream is Twarner491/AvianVisitors. All credit for the collage, the illustrations, and the BirdNET-Pi overlay goes to Teddy and the upstream contributors, and to the BirdNET-Pi project it builds on.
 
-This fork adds an ESP32 build and eight bird illustrations the upstream set does not have. Nothing upstream changes, except this README note in the main README.
+This fork adds an ESP32 build and eight bird illustrations the upstream set does not have. Upstream engine files are untouched. The only upstream files changed are the ones that carry the new birds: the 16 illustrations in `avian/assets/illustrations/`, `avian/frontend/dims.json` and `masks.json`, the version bumps in `avian/frontend/apt.js`, and the main README, plus `.gitignore` for the ESP32 build.
 
 ## Architecture, in one paragraph
 
@@ -23,7 +23,7 @@ A Raspberry Pi renders the collage. An ESP32 board only fetches it and paints it
 - `avian/frontend/dims.json`, `avian/frontend/masks.json` — geometry and silhouette tables the renderer packs from. Rebuild with `avian/scripts/build_masks.py` after changing the illustration set. Do not edit by hand.
 - `avian/bundles/colorado-front-range-woodblock/` — the Colorado Front Range bundle: the 8 new birds, woodblock style, as a bundle manifest. See its README.
 
-Do not put bird media in `esp32-seeed/`. Media lives with the other illustrations in `avian/assets/illustrations/`. `esp32-seeed/images/` is legacy and will be removed once the move script below has run.
+Do not put bird media in `esp32-seeed/`. Media lives with the other illustrations in `avian/assets/illustrations/`. The old `esp32-seeed/images/` folder was removed when the birds moved there.
 
 ## Deploy
 

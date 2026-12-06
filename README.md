@@ -4,7 +4,7 @@
 
 This is a fork of Teddy Warner's Avian Visitors project. Upstream is [Twarner491/AvianVisitors](https://github.com/Twarner491/AvianVisitors). All credit for the collage, the illustrations and the BirdNET-Pi overlay goes to Teddy and the upstream contributors, and to the BirdNET-Pi project it builds on. Thanks!
 
-This fork adds two things: an ESP32 build that shows the collage on a small board instead of a Pi-driven frame, and eight bird illustrations the upstream set does not have. Nothing upstream changes. All upstream files are untouched except this README.
+This fork adds two things: an ESP32 build that shows the collage on a small board instead of a Pi-driven frame, and eight bird illustrations the upstream set does not have. Upstream engine files are untouched. The only upstream files changed are the ones that carry the new birds: the 16 illustrations in `avian/assets/illustrations/`, `avian/frontend/dims.json` and `masks.json`, the version bumps in `avian/frontend/apt.js`, and this README, plus `.gitignore` for the ESP32 build.
 
 ### How it works
 
